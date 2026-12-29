@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PageControls } from '@/app/PageControls'
+import { BrandMark } from '@/components/BrandMark'
 import { WallpaperLayer } from '@/features/appearance/WallpaperLayer'
 import { BentoGrid } from '@/features/layout/BentoGrid'
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
@@ -20,8 +21,11 @@ export function Page() {
       <div className="page-inner">
         <div className="top-area">
           <div className="masthead">
-            <span className="masthead-name">{t('app.brandName')}</span>
-            <span className="masthead-tagline">{t('app.brandLine')}</span>
+            <BrandMark className="masthead-mark" />
+            <span className="masthead-copy">
+              <span className="masthead-name">{t('app.brandName')}</span>
+              <span className="masthead-tagline">{t('app.brandLine')}</span>
+            </span>
           </div>
           <SearchBar />
           <PageControls

@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { BrandMark } from '@/components/BrandMark'
 import { Dialog } from '@/components/ui/Dialog'
 import { AppearancePanel } from '@/features/appearance/AppearancePanel'
 import { type MessageKey, useI18n } from '@/lib/i18n'
@@ -61,8 +62,11 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             )
           })}
           <div className="settings-brand">
-            <span className="settings-wordmark">{t('app.brandName')}</span>
-            <span className="settings-tagline">{t('app.brandLine')}</span>
+            <BrandMark className="settings-brand-mark" />
+            <span className="settings-brand-copy">
+              <span className="settings-wordmark">{t('app.brandName')}</span>
+              <span className="settings-tagline">{t('app.brandLine')}</span>
+            </span>
           </div>
         </nav>
         <div className="settings-content scroll-thin">

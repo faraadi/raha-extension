@@ -206,6 +206,29 @@ svg {
   border: 0;
 }
 
+.brand-mark {
+  display: block;
+  flex: none;
+}
+
+.brand-mark-tile {
+  fill: var(--paper);
+  stroke: var(--paper-ink);
+  stroke-width: 5;
+}
+
+.brand-mark-page {
+  fill: var(--paper-ink);
+}
+
+.brand-mark-sun {
+  fill: var(--accent);
+}
+
+html[dir="rtl"] .brand-mark {
+  transform: scaleX(-1);
+}
+
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar) transparent;

@@ -31,10 +31,10 @@
 
 .masthead {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 6px 15px 7px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px 7px;
+  padding-inline: 10px 15px;
   border-start-start-radius: 18px;
   border-end-end-radius: 18px;
   border-start-end-radius: 4px;
@@ -44,6 +44,19 @@
   color: var(--paper-ink);
   box-shadow: 3px 3px 0 var(--accent);
   --focus-ring: var(--paper-ink);
+}
+
+.masthead-mark {
+  width: 36px;
+  height: 36px;
+}
+
+.masthead-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
 }
 
 .masthead-name {
@@ -685,7 +698,13 @@ html[dir="rtl"] .resize-handle {
 
 @media (max-width: 420px) {
   .masthead {
-    padding-inline: 12px;
+    gap: 8px;
+    padding-inline: 9px 12px;
+  }
+
+  .masthead-mark {
+    width: 32px;
+    height: 32px;
   }
 
   .masthead-name,

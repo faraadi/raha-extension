@@ -47,6 +47,7 @@ App
 | `src/app/PageControls.tsx` | Top-right ghost controls (Layout/Settings or Done) | `PageControls` |
 | `src/app/ErrorBoundary.tsx` | Calm fallback screen with Reload button | class component, uses `translate()` directly (no hook context) |
 | `src/components/ui/` | Shared primitives | `Button`, `IconButton`, `Dialog`, `ConfirmDialog`, `Switch`, `SwitchRow`, `Segmented` |
+| `src/components/BrandMark.tsx` | Inline Daily Folio brand mark for the masthead and settings brand | `BrandMark` (token-coloured SVG, mirrored in RTL) |
 | `src/lib/browser.ts` | Narrow Chrome API typings + preview detection | `ChromeLike`, `getChrome()`, `isExtension()` |
 | `src/lib/storage.ts` | Storage slices with extension + preview backends | `readRaw`, `readStored`, `writeStored`, `removeStored`, `readAllRaha`, `clearAllRaha`, `subscribeStorage`, `useStorageSlice`, `STORAGE_PREFIX` |
 | `src/lib/online.ts` | The single gateway for outbound fetches | `fetchText`, `fetchJson`, `NetworkError`, `RequestAbortedError` |
@@ -287,7 +288,7 @@ Create it in `src/components/ui/` with typed props, plain CSS classes in `base.c
 
 ### 11.8 Add a favicon/icon update
 
-Edit `public/icon/icon.svg` (512×512, rounded-square lapis/brass arch mark) and run `pnpm icons` (ImageMagick required). WXT copies `public/icon/*.png` on build; manifest entries are in `wxt.config.ts`.
+Edit `public/icon/icon.svg` (512×512 Daily Folio mark: a paper leaf-cut tile, an ink leaf-cut page and an accent sun seal; flat shapes only) and run `pnpm icons` (ImageMagick required). WXT copies `public/icon/*.png` on build; manifest entries are in `wxt.config.ts`. Keep `src/components/BrandMark.tsx` on the same 64 px geometry so the masthead and settings brand match the extension icon; the inline mark uses CSS tokens while the SVG icon uses fixed default Lapis colours (`#f6eedb`, `#1c1710`, `#e2a63e`).
 
 ## 12. Default layout and limits reference
 

@@ -155,7 +155,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 ## 7. Icons
 
-`public/icon/icon.svg` is the source (512×512: rounded-square lapis gradient, subtle girih lines, brass arch with sun disc and base). `pnpm icons` runs `scripts/render-icons.sh`, which uses ImageMagick (`magick` or `convert`) to write `16.png`, `32.png`, `48.png`, `128.png` next to it. WXT copies `public/icon/*` and `wxt.config.ts` lists all four in `manifest.icons`. If ImageMagick isn't available, render the SVG in a browser or any vector tool to those four square PNGs.
+`public/icon/icon.svg` is the source (512×512 Daily Folio mark: paper leaf-cut tile with a 40 px ink stroke on `#f6eedb`, a smaller ink leaf-cut page on `#1c1710`, and an `#e2a63e` sun seal). `pnpm icons` runs `scripts/render-icons.sh`, which uses ImageMagick (`magick` or `convert`) to write `16.png`, `32.png`, `48.png`, `128.png` next to it. WXT copies `public/icon/*` and `wxt.config.ts` lists all four in `manifest.icons`; `src/entrypoints/newtab/index.html` also links `/icon/32.png` as the page favicon. If ImageMagick isn't available, render the SVG in a browser or any vector tool to those four square PNGs. The inline `BrandMark.tsx` repeats the mark's 64 px geometry with live tokens for the masthead and settings brand.
 
 ## 8. Git workflow
 

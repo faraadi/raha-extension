@@ -7,6 +7,7 @@ src/
   entrypoints/newtab/   Chrome new-tab HTML + bootstrap main.tsx (pre-reads settings, applies theme, mounts App)
   app/                  App (providers), Page (page state + composition), PageControls, ErrorBoundary
   components/ui/        Shared primitives: Button/IconButton, Dialog, ConfirmDialog, Switch/SwitchRow, Segmented
+  components/BrandMark.tsx  Daily Folio brand mark (paper leaf-cut tile, ink leaf-cut page, accent sun seal) for masthead and settings brand
   features/             One folder per product feature (see features/README.md)
   lib/                  Cross-feature helpers: browser, storage, online, permissions, time, cache, idb, url, text,
                         hooks/useNow, i18n/*
@@ -34,7 +35,7 @@ src/
 - **State:** read settings via `useSettings()`, persisted slices via `useStorageSlice(KEY, normalize)`. Never read `chrome.storage` or `localStorage` directly in components. Keep normalizers at module scope or in `useCallback` when they depend on computed context (see Companion).
 - **Effects that fetch:** follow the cache-first pattern documented in `docs/ARCHITECTURE.md` §6 (AbortController + sequence ref, freshness check, stale marker, error keyed by cache key, `hasCache`/cache value in deps). Do not add timers that poll.
 - **Dialogs:** wrap `components/ui/Dialog`; no custom modal implementations. Native dialog focus/escape handling is built in.
-- **Icons:** named imports from `lucide-react` only. New icons should be tree-shakable (no `import * as icons`). Keep stroke widths 1.6–2.2.
+- **Icons:** named imports from `lucide-react` only. New icons should be tree-shakable (no `import * as icons`). Keep stroke widths 1.6–2.2. The one bespoke inline brand asset is `BrandMark.tsx` (Daily Folio mark), which draws from CSS tokens and mirrors in RTL.
 
 ## Entrypoint bootstrap
 
