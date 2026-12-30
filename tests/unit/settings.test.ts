@@ -15,6 +15,7 @@ describe('normalizeSettings', () => {
     expect(settings.appearance).toEqual({
       theme: 'auto',
       palette: 'lapis',
+      customColor: null,
       wallpaperId: 'ambient',
       dim: 'medium',
       pattern: true,
@@ -52,6 +53,7 @@ describe('normalizeSettings', () => {
       appearance: {
         theme: 'neon',
         palette: 'rainbow',
+        customColor: 'magenta',
         wallpaperId: 'photo',
         dim: 'max',
         pattern: 0,
@@ -75,6 +77,7 @@ describe('normalizeSettings', () => {
     expect(settings.search.customTemplate).toBe('')
     expect(settings.appearance.theme).toBe('auto')
     expect(settings.appearance.palette).toBe('lapis')
+    expect(settings.appearance.customColor).toBeNull()
     expect(settings.appearance.wallpaperId).toBe('ambient')
     expect(settings.appearance.dim).toBe('medium')
     expect(settings.appearance.pattern).toBe(true)
@@ -98,6 +101,7 @@ describe('normalizeSettings', () => {
       appearance: {
         theme: 'light',
         palette: 'dusk',
+        customColor: '#3AB',
         wallpaperId: 'dusk',
         dim: 'deep',
         pattern: false,
@@ -123,6 +127,7 @@ describe('normalizeSettings', () => {
     expect(settings.appearance).toEqual({
       theme: 'light',
       palette: 'dusk',
+      customColor: '#33aabb',
       wallpaperId: 'dusk',
       dim: 'deep',
       pattern: false,

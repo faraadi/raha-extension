@@ -1,4 +1,5 @@
 import { type CompanionState, normalizeCompanion } from '@/features/companion/companion-store'
+import { type FocusState, normalizeFocusState } from '@/features/focus/focus-store'
 import { type LayoutState, WIDGET_IDS } from '@/features/layout/grid-engine'
 import { normalizeLayout } from '@/features/layout/layout-store'
 import { type LinksState, normalizeLinks } from '@/features/links/links-store'
@@ -37,6 +38,7 @@ export interface BackupData {
   feeds: FeedsState
   companion: CompanionState
   notes: NotesState
+  focus: FocusState
   wallpaper: BackupWallpaper | null
 }
 
@@ -46,6 +48,7 @@ export interface ImportSummary {
   moodDays: number
   todos: number
   hasNote: boolean
+  focusSessions: number
   visibleWidgets: number
   hasWallpaper: boolean
 }
@@ -100,6 +103,7 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
   const feedsRaw = data.feeds
   const companionRaw = data.companion
   const notesRaw = data.notes
+  const focusRaw = data.focus
   const validSlices =
     isRecord(settingsRaw) &&
     isRecord(layoutRaw) &&
@@ -109,7 +113,8 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
     isRecord(feedsRaw) &&
     Array.isArray(feedsRaw.items) &&
     isRecord(companionRaw) &&
-    (notesRaw === undefined || isRecord(notesRaw))
+    (notesRaw === undefined || isRecord(notesRaw)) &&
+    (focusRaw === undefined || isRecord(focusRaw))
   if (!validSlices) return { ok: false, errors: ['invalidData'] }
 
   const settings = normalizeSettings(settingsRaw)
@@ -118,6 +123,7 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
   const feeds = normalizeFeeds(feedsRaw)
   const companion = normalizeCompanion(companionRaw, todayKey)
   const notes = normalizeNotes(notesRaw)
+  const focus = normalizeFocusState(focusRaw)
 
   const errors: ImportErrorCode[] = []
   let wallpaper: BackupWallpaper | null = null
@@ -167,19 +173,21 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
     settings.appearance.wallpaperId = 'ambient'
   }
 
+  const focusSessions = Object.values(focus.stats.days).reduce((sum, day) => sum + day.sessions, 0)
   const summary: ImportSummary = {
     shortcuts: links.items.length,
     feeds: feeds.items.length,
     moodDays: Object.keys(companion.moodHistory).length,
     todos: notes.todos.length,
     hasNote: notes.note.trim().length > 0,
+    focusSessions,
     visibleWidgets: WIDGET_IDS.filter((id) => layout.widgets[id].visible).length,
     hasWallpaper: wallpaper !== null,
   }
 
   return {
     ok: true,
-    data: { settings, layout, links, feeds, companion, notes, wallpaper },
+    data: { settings, layout, links, feeds, companion, notes, focus, wallpaper },
     summary,
     wallpaperBlob,
   }

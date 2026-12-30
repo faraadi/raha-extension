@@ -19,8 +19,8 @@ Everything a developer needs to set up, run, debug and extend Raha. For task rec
 ```bash
 pnpm install                 # runs postinstall: wxt prepare (creates .wxt/tsconfig.json + types)
 pnpm build                   # emits .output/chrome-mv3
-pnpm test                    # 148 unit tests
-pnpm e2e                     # 17 Playwright tests (needs Playwright Chromium)
+pnpm test                    # 179 unit tests
+pnpm e2e                     # 26 Playwright tests (needs Playwright Chromium)
 ```
 
 If `pnpm exec playwright install chromium` fails because the download host is blocked (this happened in the original environment: `cdn.playwright.dev` returned 403), use a mirror:
@@ -155,7 +155,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 ## 7. Icons
 
-`public/icon/icon.svg` is the source (512×512 Daily Folio mark: paper leaf-cut tile with a 40 px ink stroke on `#f6eedb`, a smaller ink leaf-cut page on `#1c1710`, and an `#e2a63e` sun seal). `pnpm icons` runs `scripts/render-icons.sh`, which uses ImageMagick (`magick` or `convert`) to write `16.png`, `32.png`, `48.png`, `128.png` next to it. WXT copies `public/icon/*` and `wxt.config.ts` lists all four in `manifest.icons`; `src/entrypoints/newtab/index.html` also links `/icon/32.png` as the page favicon. If ImageMagick isn't available, render the SVG in a browser or any vector tool to those four square PNGs. The inline `BrandMark.tsx` repeats the mark's 64 px geometry with live tokens for the masthead and settings brand.
+`public/icon/icon.svg` is the source (512×512 Orbit mark: rounded paper tile `#f6eedb`, ink ring centred at 256/256 with radius 112 and stroke 34, background gap circle radius 54 at 338/174 and accent dot radius 34 in `#e2a63e`). `pnpm icons` runs `scripts/render-icons.sh`, which uses ImageMagick (`magick` or `convert`) to write `16.png`, `32.png`, `48.png`, `128.png` next to it. WXT copies `public/icon/*` and `wxt.config.ts` lists all four in `manifest.icons`; `src/entrypoints/newtab/index.html` also links `/icon/32.png` as the page favicon. If ImageMagick isn't available, render the SVG in a browser or any vector tool to those four square PNGs. The inline `BrandMark.tsx` repeats the mark's 64 px geometry with live tokens for the masthead, settings and Focus brand.
 
 ## 8. Git workflow
 

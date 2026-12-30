@@ -1,6 +1,8 @@
 import { Check, ListTodo, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Button, IconButton } from '@/components/ui/Button'
+import { useFocus } from '@/features/focus/FocusProvider'
+import { formatFocusDuration } from '@/features/focus/focus-logic'
 import { useI18n } from '@/lib/i18n'
 import { useStorageSlice } from '@/lib/storage'
 import {
@@ -20,7 +22,8 @@ const TAB_IDS: Record<NotesTab, { tab: string; panel: string }> = {
 }
 
 export function NotesCard() {
-  const { t, dir } = useI18n()
+  const { t, dir, lang } = useI18n()
+  const focusState = useFocus().state
   const notesSlice = useStorageSlice(NOTES_KEY, normalizeNotes)
   const { activeTab, note, todos } = notesSlice.value
   const [draft, setDraft] = useState('')
@@ -208,6 +211,14 @@ export function NotesCard() {
                     </span>
                     <span className="notes-todo-text">{todo.text}</span>
                   </label>
+                  {(focusState.stats.tasks[todo.id]?.focusSeconds ?? 0) >= 60 ? (
+                    <span className="notes-todo-focus">
+                      {formatFocusDuration(
+                        focusState.stats.tasks[todo.id]?.focusSeconds ?? 0,
+                        lang,
+                      )}
+                    </span>
+                  ) : null}
                   <IconButton
                     label={t('notes.deleteTodoAria', { text: todo.text })}
                     className="notes-todo-delete"

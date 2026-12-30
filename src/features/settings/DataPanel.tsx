@@ -109,6 +109,9 @@ export function DataPanel() {
         t('settings.data.summaryMoods', { count: n(pendingImport.summary.moodDays) }),
         ...(pendingImport.summary.hasNote ? [t('settings.data.summaryNote')] : []),
         t('settings.data.summaryTodos', { count: n(pendingImport.summary.todos) }),
+        t('settings.data.summaryFocusSessions', {
+          count: n(pendingImport.summary.focusSessions),
+        }),
         t('settings.data.summaryLayout', { count: n(pendingImport.summary.visibleWidgets) }),
         pendingImport.summary.hasWallpaper
           ? t('settings.data.summaryWallpaper')

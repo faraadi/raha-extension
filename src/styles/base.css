@@ -214,14 +214,20 @@ svg {
 .brand-mark-tile {
   fill: var(--paper);
   stroke: var(--paper-ink);
-  stroke-width: 5;
+  stroke-width: 2;
 }
 
-.brand-mark-page {
-  fill: var(--paper-ink);
+.brand-mark-ring {
+  fill: none;
+  stroke: var(--paper-ink);
+  stroke-width: 4.25;
 }
 
-.brand-mark-sun {
+.brand-mark-gap {
+  fill: var(--paper);
+}
+
+.brand-mark-dot {
   fill: var(--accent);
 }
 

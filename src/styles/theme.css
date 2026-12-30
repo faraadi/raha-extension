@@ -65,6 +65,22 @@
   --plate-ink-negative: #ff9f8e;
   --plate-ink-positive-bg: rgba(125, 224, 185, 0.14);
   --plate-ink-negative-bg: rgba(255, 159, 142, 0.14);
+  /* Calm minimal main-page tokens */
+  --calm-surface: #171a20;
+  --calm-surface-2: #20242d;
+  --calm-text: #f1f0eb;
+  --calm-muted: #b4b7b0;
+  --calm-faint: #959991;
+  --calm-border: rgba(255, 255, 255, 0.085);
+  --calm-border-strong: rgba(255, 255, 255, 0.16);
+  --calm-inset: rgba(255, 255, 255, 0.05);
+  --calm-inset-strong: rgba(255, 255, 255, 0.08);
+  --calm-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 44px -22px rgba(0, 0, 0, 0.65);
+  --calm-shadow-float: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --calm-tile-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --calm-canvas-base-a: #0c0e12;
+  --calm-canvas-base-b: #0b0d10;
+  --calm-dot: rgba(241, 240, 235, 0.075);
 }
 
 :root[data-theme="light"] {
@@ -131,6 +147,22 @@
   --plate-ink-negative: #ffb0a1;
   --plate-ink-positive-bg: rgba(141, 240, 199, 0.16);
   --plate-ink-negative-bg: rgba(255, 176, 161, 0.16);
+  /* Calm minimal main-page tokens */
+  --calm-surface: #fbfaf7;
+  --calm-surface-2: #ffffff;
+  --calm-text: #1b1d1b;
+  --calm-muted: #5c605b;
+  --calm-faint: #666a64;
+  --calm-border: rgba(27, 29, 27, 0.09);
+  --calm-border-strong: rgba(27, 29, 27, 0.16);
+  --calm-inset: rgba(27, 29, 27, 0.045);
+  --calm-inset-strong: rgba(27, 29, 27, 0.075);
+  --calm-shadow-card: 0 1px 2px rgba(22, 24, 20, 0.04), 0 12px 32px -18px rgba(22, 24, 20, 0.16);
+  --calm-shadow-float: 0 18px 44px rgba(22, 24, 20, 0.16);
+  --calm-tile-shadow: 0 1px 2px rgba(22, 24, 20, 0.06);
+  --calm-canvas-base-a: #f2f0eb;
+  --calm-canvas-base-b: #f6f4ef;
+  --calm-dot: rgba(27, 29, 27, 0.085);
 }
 
 /* Palettes: accent, accent ink for paper, and poster wallpaper scene tokens */

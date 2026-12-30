@@ -3,6 +3,10 @@
 Revision 2 · 2026-12-26 · status: approved and implemented (see §11 for post-build notes)
 Working name: **Raha** («رها» — free, unbound)
 
+## Revision 4: Calm editorial redesign (2026-12-30)
+
+The new-tab page and Focus Mode moved from the Ruznameh poster-almanac look to a quiet editorial notebook design: flat palette-tinted paper canvas with a subtle drafting dot grid, neutral flat cards with 1 px hairlines and 16 px corners, transparent Orbit mark + serif masthead with a hairline top bar, flat search/controls, editorial serif display type on the clock/temperature/calendar/reading/companion/stat values, restrained accent use, and a matching restyled Focus Mode and focus settings dialog. Settings › Appearance adds a custom accent colour (`appearance.customColor`, hex picker + text field, contrast-safe derived tokens in `custom-color.ts`) alongside the eight built-in palettes, and the top-right controls now highlight only the hovered button. The Orbit mark replaces Daily Folio in `BrandMark.tsx` and the extension icons. Functional scope, permissions, storage, network and accessibility rules remain unchanged; see `DESIGN-SYSTEM.md` Revision 4 and `DECISIONS.md` D-31.
+
 ## Revision 3: Ruznameh poster-almanac redesign (2026-12-26)
 
 The visual language was redesigned as **Ruznameh**, a modern Persian poster almanac. This revision supersedes §4 (Lapis Dusk), the glass-card recipe, material values, palette token values, radii, shadows, typography and scene art described below. Functional scope, layout engine, storage, privacy model, network rules, widget behaviour and accessibility requirements in this document remain in force. See `DESIGN-SYSTEM.md` and `src/styles/theme.css` for the current values.

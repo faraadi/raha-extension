@@ -1,4 +1,5 @@
 import type { Settings } from '@/features/settings/settings'
+import { CUSTOM_COLOR_TOKEN_KEYS, deriveCustomTokens, normalizeHexColor } from './custom-color'
 import type { ThemeMode } from './palettes'
 
 export type ResolvedTheme = 'dark' | 'light'
@@ -26,6 +27,12 @@ export function applyThemeToDocument(appearance: Settings['appearance']): Resolv
     root.dataset.pattern = appearance.pattern ? 'on' : 'off'
     root.dataset.font = appearance.fontFamily
     root.dataset.fontSize = appearance.fontSize
+    for (const key of CUSTOM_COLOR_TOKEN_KEYS) root.style.removeProperty(key)
+    const customColor = normalizeHexColor(appearance.customColor)
+    if (customColor) {
+      const tokens = deriveCustomTokens(customColor, theme)
+      for (const [key, value] of Object.entries(tokens)) root.style.setProperty(key, value)
+    }
   }
   return theme
 }

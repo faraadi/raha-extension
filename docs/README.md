@@ -15,6 +15,7 @@ Start here when you pick the project up again, or jump straight to the document 
 | --- | --- | --- |
 | Understand the whole codebase quickly | [`ARCHITECTURE.md`](ARCHITECTURE.md) | [`src/README.md`](../src/README.md), [`src/features/README.md`](../src/features/README.md) |
 | Add or change a widget | [`ARCHITECTURE.md` §Recipes](ARCHITECTURE.md#recipes) | [`WIDGETS.md`](WIDGETS.md), [`DATA-MODEL.md`](DATA-MODEL.md) |
+| Change Focus Mode, timer, ambient sounds or mixes | [`WIDGETS.md`](WIDGETS.md) (Focus Mode section) + [`ARCHITECTURE.md`](ARCHITECTURE.md) (Focus/audio) | [`DATA-MODEL.md`](DATA-MODEL.md) §9.1, [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md), audio tests |
 | Change colours, fonts, spacing, scenes, dark/light | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | [`src/styles/README.md`](../src/styles/README.md), contrast test |
 | Add/adjust storage, settings, caches or backups | [`DATA-MODEL.md`](DATA-MODEL.md) | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`TESTING.md`](TESTING.md) |
 | Add an online data source or permission | [`WIDGETS.md`](WIDGETS.md) + [`ARCHITECTURE.md` §Online data](ARCHITECTURE.md#online-data-pipeline) | Privacy panel rows, tests |

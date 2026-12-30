@@ -6,9 +6,10 @@ export function BrandMark({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path className="brand-mark-tile" d="M17 5H59V47L47 59H5V17Z" strokeLinejoin="miter" />
-      <path className="brand-mark-page" d="M27.25 13.5H45.25V42L36.75 50.5H18.75V22Z" />
-      <circle className="brand-mark-sun" cx="32" cy="32" r="5.5" />
+      <rect className="brand-mark-tile" x="1.5" y="1.5" width="61" height="61" rx="14" />
+      <circle className="brand-mark-ring" cx="32" cy="32" r="14" />
+      <circle className="brand-mark-gap" cx="42.25" cy="21.75" r="6.75" />
+      <circle className="brand-mark-dot" cx="42.25" cy="21.75" r="4.25" />
     </svg>
   )
 }

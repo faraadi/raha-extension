@@ -5,13 +5,14 @@ Quick orientation for the test suites. Full descriptions of what each test pins,
 ```
 tests/
   unit/                  Vitest (jsdom) specs: pure logic, normalizers, parsers, token contrast
-  e2e/app.spec.ts        Playwright preview-mode flows (16 tests, static server, localStorage-backed storage)
+  e2e/app.spec.ts        Playwright preview-mode widget/page flows (16 tests, static server, localStorage-backed storage)
+  e2e/focus.spec.ts      Playwright preview-mode Focus Mode/sound studio flows (7 tests, page.clock/fake Notification)
   e2e/extension.spec.ts  Playwright test loading the real built extension in Chromium (1 test)
   e2e/serve.mjs          Tiny static server for .output/chrome-mv3 (port 4173)
   e2e/visual.mjs         Screenshot generator (not part of playwright test; seed demo data → docs/screenshots)
 ```
 
-At this snapshot: **148 unit tests**, **17 Playwright tests**, **24 committed screenshots** (predating Notes & tasks; refresh is opt-in).
+At this snapshot: **176 unit tests**, **24 Playwright tests**, **24 committed screenshots** (predating Notes & tasks and Focus Mode; refresh is opt-in).
 
 ## Commands
 
@@ -38,7 +39,7 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 ## Unit tests (`tests/unit/`)
 
 - Environment: `jsdom` (configured in `vitest.config.ts`), alias `@` → `src`. No setup file. Tests import production modules directly from `@/…`.
-- Files: `i18n`, `time`, `clock-calendar`, `settings`, `stores`, `grid-engine`, `search`, `companion`, `online-modules`, `network`, `rss-parser`, `notes`, `backup`, `theme-contrast`. See `docs/TESTING.md` §2 for what each covers.
+- Files: `i18n`, `time`, `clock-calendar`, `settings`, `stores`, `grid-engine`, `search`, `companion`, `online-modules`, `network`, `rss-parser`, `notes`, `focus-timer`, `focus-store`, `focus-audio`, `backup`, `theme-contrast`. See `docs/TESTING.md` §2 for what each covers.
 - Style: `describe`/`it`/`expect` from `vitest`; inline fixtures; fixed dates/time zones to avoid wall-clock flakiness. Avoid rendering React in unit tests (UI is tested via Playwright). Avoid Chrome APIs, real timers and network.
 - `i18n.test.ts` and `theme-contrast.test.ts` read source files from disk, so run Vitest from the repo root.
 - Add a test whenever you add a pure helper, normalizer, parser, timezone/date rule or token.
@@ -54,7 +55,8 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
   - Helpers `openSettings(page)` / `closeSettings(page)` are at the top of `app.spec.ts`; close button selector is `dialog[open] > .settings-dialog > .dialog-head .icon-btn` because closed `ConfirmDialog`s nested in settings share `.dialog-head .icon-btn`.
   - Inline grid styles are exposed as `grid-area: row / col / span h / span w`; layout tests assert storage geometry and/or that pattern.
   - Classes like `.widget-shell[data-widget="clock"]`, `.edit-hide`, `.market-row`, `.mood-btn`, `.bang-chip`, `.edit-helper` are intentional stable test hooks. If you rename them, update tests/E2E and `visual.mjs`.
-- Timing: rely on `await expect(locator)…` auto-waiting. Short `waitForTimeout(300)` after reload is used only to assert "no new request happened while cached". No arbitrary sleeps elsewhere.
+- Timing: rely on `await expect(locator)…` auto-waiting. Short `waitForTimeout(300)` after reload is used only to assert "no new request happened while cached". Focus timer tests use `page.clock.install()`/`fastForward()` for deterministic countdowns. No arbitrary sleeps elsewhere.
+- Focus tests (`focus.spec.ts`): open via `.top-ctrl-focus` (locale-safe), seed notes/focus under `'raha.notes'`/`'raha.focus'`, fake `Notification` via `page.addInitScript` for granted/unsupported paths, and scope favorites chips to `.focus-category-chips`. Existing layout tests use `.top-ctrl:not(.top-ctrl-focus)` because Focus is the first top control. Audio unit tests use a fake `AudioContext`; E2E only checks headless playback state, not audible quality.
 - Each test uses one fresh context; don't depend on order or state from another test. Test count must stay in sync across docs.
 
 ## Real-extension test (`tests/e2e/extension.spec.ts`)
@@ -69,11 +71,11 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 
 - Run with `pnpm screenshots` only when explicitly refreshing `docs/screenshots/` (not for routine UI tweaks), while `serve.mjs` is running on port 4173 with a fresh build. It uses Playwright Chromium headless (`chromium.launch({ headless: true })`) and a new context per scenario.
 - `demoSeed('en' | 'fa')` builds seeded settings + weather/Iran-market/global-market/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. English demo shots use the dog pet and Persian shots the cat. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
-- Current output: 24 PNGs (`01`…`24`) in the committed snapshot; they predate the Notes & tasks widget. See `docs/TESTING.md` §5 for names and the README for a few highlights. It prints `ERRORS []` if no console/page errors occurred. Screenshots are artifacts for human review; there are no pixel baselines. Refresh committed screenshots only when explicitly requested; use temporary preview captures for routine UI checks.
+- Current output: 24 PNGs (`01`…`24`) in the committed snapshot; they predate the Notes & tasks widget and Focus Mode. See `docs/TESTING.md` §5 for names and the README for a few highlights. It prints `ERRORS []` if no console/page errors occurred. Screenshots are artifacts for human review; there are no pixel baselines. Refresh committed screenshots only when explicitly requested; use temporary preview captures for routine UI checks.
 - If you add/rename a screenshot, update `docs/TESTING.md` §5 (and README/CONTEXT if the count changes).
 
 ## Keeping docs in sync
 
-- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`148` unit / `17` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
+- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`176` unit / `24` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
 - New behaviour worth testing: add a unit test file/section or E2E test, then note it in `docs/TESTING.md` §2/§3 and update `CONTEXT.md` “What is verified automatically”.
 - New manual dependence (permission prompt, real favicon, long TTL, etc.) belongs in the “Manual verification checklist” in `docs/TESTING.md` and `docs/CONTEXT.md`.

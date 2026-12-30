@@ -17,6 +17,7 @@ import {
   defaultCompanion,
   normalizeCompanion,
 } from '@/features/companion/companion-store'
+import { FOCUS_KEY, normalizeFocusState } from '@/features/focus/focus-store'
 import { defaultLayout } from '@/features/layout/grid-engine'
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
 import { defaultLinks, LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
@@ -100,6 +101,7 @@ describe('backup validation', () => {
       moodDays: 2,
       todos: 1,
       hasNote: true,
+      focusSessions: 0,
       visibleWidgets: 9,
       hasWallpaper: true,
     })
@@ -137,6 +139,55 @@ describe('backup validation', () => {
 
     const badNotes = makeValidBackup({ notes: 'not a notes object' })
     expect(validateBackup(badNotes, TODAY)).toEqual({ ok: false, errors: ['invalidData'] })
+  })
+
+  it('accepts older backups without focus data, keeps valid focus data and rejects malformed focus', () => {
+    const oldBackup = makeValidBackup()
+    const result = validateBackup(oldBackup, TODAY)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.focus.timer.phase).toBe('focus')
+    expect(result.data.focus.timer.status).toBe('idle')
+    expect(result.data.focus.sound.active).toEqual({})
+
+    const focused = makeValidBackup({
+      focus: {
+        version: 1,
+        prefs: { focusMinutes: 30, autoStartBreaks: true },
+        timer: {
+          phase: 'short',
+          status: 'idle',
+          cycleCount: 2,
+          taskId: 't1',
+          taskLabel: 'Buy milk',
+        },
+        stats: {
+          days: { [TODAY]: { focusSeconds: 1800, sessions: 2 } },
+          tasks: { t1: { focusSeconds: 1800, sessions: 2, label: 'Buy milk' } },
+        },
+        sound: {
+          masterVolume: 0.6,
+          active: { rain: { volume: 0.5, muted: false, enabled: true } },
+          favorites: ['rain'],
+          mixes: [
+            { id: 'mix_1', name: 'Rain', sounds: [{ soundId: 'rain', volume: 0.5, muted: false }] },
+          ],
+        },
+      },
+    })
+    const focusedResult = validateBackup(focused, TODAY)
+    expect(focusedResult.ok).toBe(true)
+    if (!focusedResult.ok) return
+    expect(focusedResult.data.focus.prefs.focusMinutes).toBe(30)
+    expect(focusedResult.data.focus.prefs.autoStartBreaks).toBe(true)
+    expect(focusedResult.data.focus.timer.phase).toBe('short')
+    expect(focusedResult.data.focus.sound.favorites).toEqual(['rain'])
+    expect(focusedResult.summary.focusSessions).toBe(2)
+
+    expect(validateBackup(makeValidBackup({ focus: 'nope' }), TODAY)).toEqual({
+      ok: false,
+      errors: ['invalidData'],
+    })
   })
 
   it('downgrades custom wallpaper when the backup has none', () => {
@@ -224,6 +275,20 @@ describe('backup IO in preview storage', () => {
       note: 'Keep me',
       todos: [{ id: 't1', text: 'Buy milk', done: true }],
     })
+    const focus = {
+      ...normalizeFocusState(undefined),
+      stats: {
+        days: { '2026-12-26': { focusSeconds: 1500, sessions: 1 } },
+        tasks: { t1: { focusSeconds: 1500, sessions: 1, label: 'Buy milk' } },
+      },
+      sound: {
+        masterVolume: 0.65,
+        active: { rain: { volume: 0.5, muted: false, enabled: true } },
+        favorites: ['rain' as const],
+        mixes: [],
+      },
+    }
+    await writeStored(FOCUS_KEY, focus)
 
     const backup = await createBackup(new Date('2026-12-26T10:00:00Z'))
     expect(backup.app).toBe('raha')
@@ -232,10 +297,13 @@ describe('backup IO in preview storage', () => {
     expect(backup.data.companion.pets).toBe(4)
     expect(backup.data.notes.note).toBe('Keep me')
     expect(backup.data.notes.todos).toHaveLength(1)
+    expect(backup.data.focus.stats.tasks.t1?.focusSeconds).toBe(1500)
+    expect(backup.data.focus.sound.favorites).toEqual(['rain'])
     expect(backup.data.wallpaper).toBeNull()
 
     await writeStored(SETTINGS_KEY, defaultSettings('en'))
     await writeStored(LINKS_KEY, defaultLinks())
+    await writeStored(FOCUS_KEY, normalizeFocusState(undefined))
     await writeStored(NOTES_KEY, { version: 1, activeTab: 'notes', note: '', todos: [] })
     const imported = importBackupText(JSON.stringify(backup), new Date('2026-12-26T10:00:00Z'))
     expect(imported.ok).toBe(true)
@@ -255,6 +323,10 @@ describe('backup IO in preview storage', () => {
       note: 'Keep me',
       todos: [{ id: 't1', text: 'Buy milk', done: true }],
     })
+    const restoredFocus = normalizeFocusState(await readRaw(FOCUS_KEY))
+    expect(restoredFocus.stats.days['2026-12-26']).toEqual({ focusSeconds: 1500, sessions: 1 })
+    expect(restoredFocus.sound.favorites).toEqual(['rain'])
+    expect(restoredFocus.sound.masterVolume).toBe(0.65)
   })
 
   it('resetAllData removes every Raha storage key', async () => {

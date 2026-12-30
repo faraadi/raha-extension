@@ -7,11 +7,11 @@ src/
   entrypoints/newtab/   Chrome new-tab HTML + bootstrap main.tsx (pre-reads settings, applies theme, mounts App)
   app/                  App (providers), Page (page state + composition), PageControls, ErrorBoundary
   components/ui/        Shared primitives: Button/IconButton, Dialog, ConfirmDialog, Switch/SwitchRow, Segmented
-  components/BrandMark.tsx  Daily Folio brand mark (paper leaf-cut tile, ink leaf-cut page, accent sun seal) for masthead and settings brand
+  components/BrandMark.tsx  Orbit brand mark (paper rounded tile, ink ring, gap, amber dot) for masthead, settings and Focus brand
   features/             One folder per product feature (see features/README.md)
-  lib/                  Cross-feature helpers: browser, storage, online, permissions, time, cache, idb, url, text,
+  lib/                  Cross-feature helpers: browser, storage, online, permissions, notifications, time, cache, idb, url, text,
                         hooks/useNow, i18n/*
-  styles/               CSS: fonts, theme tokens, base, wallpaper, layout, widgets, dialogs (see styles/README.md)
+  styles/               CSS: fonts, theme tokens, base, wallpaper, layout, widgets, dialogs, focus, calm (see styles/README.md)
   assets/fonts/         Bundled woff2 fonts + OFL license texts
   vite-env.d.ts         Vite client types + *.css module declaration
 ```
@@ -35,11 +35,11 @@ src/
 - **State:** read settings via `useSettings()`, persisted slices via `useStorageSlice(KEY, normalize)`. Never read `chrome.storage` or `localStorage` directly in components. Keep normalizers at module scope or in `useCallback` when they depend on computed context (see Companion).
 - **Effects that fetch:** follow the cache-first pattern documented in `docs/ARCHITECTURE.md` §6 (AbortController + sequence ref, freshness check, stale marker, error keyed by cache key, `hasCache`/cache value in deps). Do not add timers that poll.
 - **Dialogs:** wrap `components/ui/Dialog`; no custom modal implementations. Native dialog focus/escape handling is built in.
-- **Icons:** named imports from `lucide-react` only. New icons should be tree-shakable (no `import * as icons`). Keep stroke widths 1.6–2.2. The one bespoke inline brand asset is `BrandMark.tsx` (Daily Folio mark), which draws from CSS tokens and mirrors in RTL.
+- **Icons:** named imports from `lucide-react` only. New icons should be tree-shakable (no `import * as icons`). Keep stroke widths 1.6–2.2. The one bespoke inline brand asset is `BrandMark.tsx` (Orbit mark), which draws from CSS tokens and mirrors in RTL.
 
 ## Entrypoint bootstrap
 
-`entrypoints/newtab/index.html` only provides `<div id="root">` and loads `./main.tsx`. `main.tsx` imports `@/styles/index.css`, reads stored settings with `normalizeSettings`, calls `applyThemeToDocument(settings.appearance)` before rendering to avoid a theme flash, then renders `<StrictMode><App initialSettings={settings} /></StrictMode>`. `App` composes `ErrorBoundary → SettingsProvider → ThemeProvider → I18nProvider → Page`.
+`entrypoints/newtab/index.html` only provides `<div id="root">` and loads `./main.tsx`. `main.tsx` imports `@/styles/index.css`, reads stored settings with `normalizeSettings`, calls `applyThemeToDocument(settings.appearance)` before rendering to avoid a theme flash, then renders `<StrictMode><App initialSettings={settings} /></StrictMode>`. `App` composes `ErrorBoundary → SettingsProvider → ThemeProvider → I18nProvider → FocusProvider → SoundStudioProvider → Page`; the focus/sound providers stay above `Page` so timer and audio survive opening/closing the Focus overlay.
 
 ## Assets and fonts
 

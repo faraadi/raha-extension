@@ -6,7 +6,7 @@ Everything Raha persists, where it lives, what limits apply, and how values are 
 
 | Backend | Used when | Details |
 | --- | --- | --- |
-| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, notes, and six cache keys. `onChanged` events keep open tabs in sync. |
+| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, notes, focus, and six cache keys. `onChanged` events keep open tabs in sync. |
 | IndexedDB database `raha`, version 1, object store `wallpapers` | Real extension and preview | One key: `custom` → `{ blob: Blob, width: number, height: number }`. No other records. Created by `src/lib/idb.ts`. |
 | `localStorage` keys `raha.preview.<sliceKey>` | Preview mode (no `chrome.storage`) | Used by Playwright and the static preview. An in-memory Map is the fallback when `localStorage` throws. Same-tab change events use `window` CustomEvent `raha-storage:<sliceKey>`; cross-tab uses native `storage` events. |
 
@@ -22,6 +22,7 @@ Preview keys look like `raha.preview.raha.settings`, `raha.preview.raha.cache.we
 | `FEEDS_KEY` | `raha.feeds` | `FeedsState` | `normalizeFeeds` (`feeds-store.ts`) | yes |
 | `COMPANION_KEY` | `raha.companion` | `CompanionState` | `normalizeCompanion(raw, todayKey)` (`companion-store.ts`) | yes |
 | `NOTES_KEY` | `raha.notes` | `NotesState` | `normalizeNotes` (`notes-store.ts`) | yes |
+| `FOCUS_KEY` | `raha.focus` | `FocusState` | `normalizeFocusState` (`focus-store.ts`) | yes (optional for older backups) |
 | `WEATHER_CACHE_KEY` | `raha.cache.weather` | `WeatherCache \| null` | `normalizeWeatherCache` (`weather-api.ts`) | no |
 | `MARKETS_CACHE_KEY` | `raha.cache.markets` | `MarketsCache \| null` | `normalizeMarketsCache` (`frankfurter.ts`) | no |
 | `IRAN_MARKET_CACHE_KEY` | `raha.cache.iranMarket` | `IranMarketCache \| null` | `normalizeIranMarketCache` (`iran-market.ts`) | no |
@@ -54,6 +55,7 @@ interface Settings {
   appearance: {
     theme: 'auto' | 'light' | 'dark'           // default 'auto'
     palette: 'lapis' | 'dusk' | 'golestan' | 'porcelain' | 'sakura' | 'emerald' | 'violet' | 'crimson' // default 'lapis'
+    customColor: string | null                  // optional #rrggbb custom accent; overrides palette accent + scene tokens when set
     wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
     dim: 'soft' | 'medium' | 'deep'            // default 'medium'
     pattern: boolean                           // default true; only has visible effect on scenes that support it
@@ -104,10 +106,11 @@ interface City {
 - `weekStart`: `'auto'` or an integer `0..6` (Sunday=0 through Saturday=6) is preserved; anything else falls back to `'auto'`. `resolveWeekStart(setting, lang)` returns the stored day, or Monday for `en` and Saturday for `fa` when set to `'auto'`; changing language makes `'auto'` follow the new language without changing an explicit day.
 - `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
 - `companion.kind` accepts `'cat'`, `'dog'` or `'cockatiel'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
+- `appearance.customColor` accepts `#rgb` or `#rrggbb` (normalized to lowercase `#rrggbb`) or `null`/missing; invalid strings fall back to `null`. While set it overrides the active palette's `--accent*`, `--on-accent` and `--wp-*` scene tokens at runtime with contrast-derived tokens from `src/features/appearance/custom-color.ts` (not stored in CSS files). Selecting any built-in palette clears it to `null`.
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
-`Theme`, palette, scene, font family and font size constants live in `src/features/appearance/palettes.ts`, `src/features/appearance/fonts.ts` (`FONT_FAMILY_IDS`, `FONT_SIZE_IDS`), `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). `applyThemeToDocument` writes `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`. When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
+`Theme`, palette, scene, font family and font size constants live in `src/features/appearance/palettes.ts`, `src/features/appearance/fonts.ts` (`FONT_FAMILY_IDS`, `FONT_SIZE_IDS`), `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). `applyThemeToDocument` writes `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`; when `customColor` is set it also writes the derived `--accent*`, `--on-accent` and `--wp-*` custom properties inline on `<html>` and clears them when unset. When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
 
 ## 4. Layout
 
@@ -262,6 +265,70 @@ interface NotesState {
 - `NotesCard` writes the whole slice functionally on every keystroke/add/toggle/delete through `useStorageSlice(NOTES_KEY, normalizeNotes)`, so text survives reloads and syncs across open tabs via `storage.onChanged`. `activeTab` is persisted too, returning to the same tab after reload.
 - No network, no cache, no timers, no background work. Included in backups and erased by reset (`resetAllData` removes all `raha.*` keys).
 
+## 9.1 Focus Mode and sound studio
+
+```ts
+interface FocusPrefs {
+  focusMinutes: number          // 1..120, default 25
+  shortBreakMinutes: number     // 1..60, default 5
+  longBreakMinutes: number      // 1..120, default 15
+  longBreakEvery: number        // 2..10, default 4
+  autoStartBreaks: boolean      // default false
+  autoStartFocus: boolean       // default false
+  notifications: boolean        // default false; browser Notification API permission must be granted
+  notificationSound: boolean    // default true; local three-note chime
+  dailyGoalMinutes: number      // 10..720, default 100
+}
+
+type FocusPhase = 'focus' | 'short' | 'long'
+type FocusStatus = 'idle' | 'running' | 'paused'
+
+interface FocusTimer {
+  phase: FocusPhase
+  status: FocusStatus
+  endsAt: number | null         // epoch ms while running; source of truth for remaining time
+  remainingMs: number           // stored remaining when idle/paused; idle syncs to prefs duration
+  durationMs: number            // current session snapshot (prefs changes apply to the next session)
+  runStartedAt: number | null   // epoch ms of the current running focus segment
+  cycleCount: number            // completed focus sessions in this cycle, 0..longBreakEvery-1
+  taskId: string | null         // raha.notes todo id selected for the session
+  taskLabel: string | null      // label snapshot stored with credited task time
+  driver: string | null         // per-page session id that advances a running timer
+  driverSeenAt: number          // epoch ms of the last driver heartbeat (8 s stale window)
+}
+
+interface DayFocus { focusSeconds: number; sessions: number }
+interface TaskFocus { focusSeconds: number; sessions: number; label: string }
+
+interface ActiveSound { volume: number; muted: boolean; enabled: boolean } // volume 0..1
+interface SoundMixItem { soundId: SoundId; volume: number; muted: boolean }
+interface CustomMix { id: string; name: string; sounds: SoundMixItem[] }
+
+interface FocusState {
+  version: 1
+  prefs: FocusPrefs
+  timer: FocusTimer
+  stats: {
+    days: Record<string, DayFocus>      // effective-timezone date key YYYY-MM-DD -> totals
+    tasks: Record<string, TaskFocus>    // todo id -> accumulated focus time + label snapshot
+  }
+  sound: {
+    masterVolume: number                // 0..1, default 0.8
+    active: Partial<Record<SoundId, ActiveSound>> // remembered mix selection; not playing on load
+    favorites: SoundId[]
+    mixes: CustomMix[]                  // user-saved mixes, up to 20
+  }
+}
+```
+
+- **Timer invariants:** running time is `max(0, endsAt - now)`; the UI derives countdown/progress from `Date.now()` and never counts ticks. `tickFocus` completes a phase only when `now >= endsAt`, credits focus seconds for `[runStartedAt, endsAt]` split across effective-timezone date keys, increments `sessions` for completed focus phases, and moves focus to `short` or `long` using `cycleCount + 1 >= longBreakEvery`. Auto-start only starts the next phase when `now - endsAt < nextDuration`; after a long sleep it transitions to the next phase idle so phantom sessions are not invented. Pause/reset/skip/switch credit only elapsed running focus time; skip never increments `cycleCount`. Focus duration/prefs changes apply to the next session; an idle timer syncs to the new duration immediately. `startTimer`/`pauseTimer`/etc. are pure functions in `timer-engine.ts`.
+- **Driver handoff:** `FocusProvider` gives each page instance a random `tab_…` id. Only the driver tab advances the timer and writes completion transitions; `driverSeenAt` heartbeats every 8 seconds while running. A visible/focused/mounted tab claims the driver so a closed or reloaded driver is replaced; non-driver tabs render from storage and catch up if the heartbeat is stale.
+- **Stats limits:** `days` keeps at most 400 newest valid date keys (`MAX_FOCUS_DAYS`), each `focusSeconds` clamped 0..172,800 and sessions rounded 0..500; `tasks` keeps at most 300 entries (`MAX_TASK_FOCUS`) with `focusSeconds` clamped 0..100,000,000 and sessions 0..100,000; invalid ids/date keys are dropped; labels are cleaned to 120 chars. Crediting splits intervals with `splitIntervalByDay` and binary-searches the date boundary, so DST/time-zone offsets are respected for the effective time zone (`settings.clock.timezone` via `effectiveTimeZone`).
+- **Task integration:** selecting a task only stores its id and current label on the timer; `raha.notes` remains the single task store. Deleted/done tasks clear the selection on the next idle/break render; historical task stats keep their label snapshot and show as a removed task if the live todo is gone. `NotesCard` shows a focus-time badge for a live todo when `stats.tasks[todo.id].focusSeconds >= 60`.
+- **Sound state:** sound ids come from `SOUND_IDS` (26 ids across 4 categories). `normalizeSoundState` drops unknown ids, clamps volumes, dedupes favorites/mix ids (custom ids cannot start with `builtin:`), cleans names to 40 chars, caps custom mixes at 20 with 1..8 sounds each, and ignores empty mixes. Built-in mixes live only in `sound-catalog.ts`. `active` is a remembered selection, not playback state; playback always starts paused on a new page load (autoplay policy) and audio voices are never persisted.
+- **No network:** Focus Mode makes no requests and adds no manifest permission. `prefs.notifications` only permits calling the browser `Notification` API if permission is already granted; permission is requested from the settings toggle click. `notificationSound` plays a local Web Audio chime.
+- **Backup/reset:** `raha.focus` is normalized and included in backups; older backups without `focus` import the default state. `resetAllData` removes it with all `raha.*` keys. Live audio is stopped by provider unmount, not by storage changes.
+
 ## 10. Backup format and import validation
 
 ```ts
@@ -276,17 +343,18 @@ interface BackupFile {
     feeds: FeedsState
     companion: CompanionState
     notes: NotesState
+    focus: FocusState
     wallpaper: { mime: 'image/webp' | 'image/jpeg' | 'image/png'; dataBase64: string; width: number; height: number } | null
   }
 }
 ```
 
 - Limits: backup file ≤ 12 MB (`MAX_BACKUP_BYTES`, checked by the file input handler before reading), wallpaper decoded ≤ 4 MB (`MAX_BACKUP_WALLPAPER_BYTES`), wallpaper dimensions positive finite ≤ 10 000, base64 strict (`^[A-Za-z0-9+/]+={0,2}$`, length divisible by 4, `atob` must succeed).
-- `validateBackup(raw, todayKey)` checks in order: object → `app === 'raha'` (`wrongApp`) → `schema === 1` (`unsupportedSchema`) → `data` object with `settings`, `layout.widgets`, `links.items` (array), `feeds.items` (array), `companion` present and `notes` either absent or an object (`invalidData`) → normalize each slice with its normalizer (an absent `notes` slice from an older backup becomes the empty default state) → validate wallpaper if present (`invalidWallpaper`, `wallpaperTooLarge`, `badBase64`) → if valid: if no wallpaper and `settings.appearance.wallpaperId === 'custom'`, downgrade to `'ambient'`. Returns `{ ok: true, data, summary, wallpaperBlob }` or `{ ok: false, errors[] }`.
-- `summary`: `{ shortcuts, feeds, moodDays, todos, hasNote, visibleWidgets, hasWallpaper }` — displayed in the confirmation dialog with localized digits. `todos` is the normalized task count; `hasNote` is true when the note has non-whitespace text.
+- `validateBackup(raw, todayKey)` checks in order: object → `app === 'raha'` (`wrongApp`) → `schema === 1` (`unsupportedSchema`) → `data` object with `settings`, `layout.widgets`, `links.items` (array), `feeds.items` (array), `companion` present and `notes`/`focus` either absent or objects (`invalidData`) → normalize each slice with its normalizer (absent `notes`/`focus` slices from older backups become empty/default states) → validate wallpaper if present (`invalidWallpaper`, `wallpaperTooLarge`, `badBase64`) → if valid: if no wallpaper and `settings.appearance.wallpaperId === 'custom'`, downgrade to `'ambient'`. Returns `{ ok: true, data, summary, wallpaperBlob }` or `{ ok: false, errors[] }`.
+- `summary`: `{ shortcuts, feeds, moodDays, todos, hasNote, focusSessions, visibleWidgets, hasWallpaper }` — displayed in the confirmation dialog with localized digits. `todos` is the normalized task count; `hasNote` is true when the note has non-whitespace text; `focusSessions` is the sum of normalized daily completed focus sessions.
 - `validateBackupText(text, todayKey)` maps `JSON.parse` failures to `invalidJson`. File read failures (`read`) and oversized files (`fileTooLarge`) are handled by `DataPanel` before parsing.
-- `createBackup()` normalizes each slice from `readAllRaha()`; if IDB has a wallpaper ≤ 4 MB it embeds it (`bytesToBase64`, width/height from IDB), otherwise it skips it and downgrades the backup copy's `wallpaperId` to `'ambient'` (live settings are unchanged). Caches, search history (none), and preview-only state are excluded. Notes and tasks are included via `raha.notes`.
-- `applyBackupImport` writes the six slices (`settings`, `layout`, `links`, `feeds`, `companion`, `notes`) via `writeStored`, stores or deletes the IDB wallpaper, dispatches `raha:wallpaper`, clears `raha.cache.*`, and the caller reloads the page.
+- `createBackup()` normalizes each slice from `readAllRaha()`; if IDB has a wallpaper ≤ 4 MB it embeds it (`bytesToBase64`, width/height from IDB), otherwise it skips it and downgrades the backup copy's `wallpaperId` to `'ambient'` (live settings are unchanged). Caches, search history (none), and preview-only state are excluded. Notes and tasks are included via `raha.notes`; focus preferences, stats, favorites and mixes via `raha.focus`.
+- `applyBackupImport` writes the seven slices (`settings`, `layout`, `links`, `feeds`, `companion`, `notes`, `focus`) via `writeStored`, stores or deletes the IDB wallpaper, dispatches `raha:wallpaper`, clears `raha.cache.*`, and the caller reloads the page.
 - All import errors map to `import.error.<code>` keys in both catalogs; UI shows the title `settings.data.importErrorTitle` plus a list.
 
 ## 11. Versioning and migrations
@@ -314,6 +382,10 @@ interface BackupFile {
 | `NETWORK_TTL_MS` | 5 min | `network/network-api.ts` |
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
 | `MAX_NOTE_LENGTH` / `MAX_TODO_TEXT_LENGTH` / `MAX_TODOS` | 20,000 / 200 / 200 | `notes/notes-store.ts` |
+| `FOCUS_LIMITS` | focus 1..120, short 1..60, long 1..120, every 2..10, goal 10..720 | `focus/focus-store.ts` |
+| `MAX_FOCUS_DAYS` / `MAX_TASK_FOCUS` / `MAX_CUSTOM_MIXES` / `MAX_MIX_SOUNDS` / `MAX_MIX_NAME_LENGTH` | 400 / 300 / 20 / 8 / 40 | `focus/focus-store.ts` |
+| `DEFAULT_SOUND_VOLUME` / `DEFAULT_MASTER_VOLUME` | 0.6 / 0.8 | `focus/focus-store.ts` |
+| `SOUND_IDS` / `BUILT_IN_MIXES` | 26 sounds / 5 mixes | `focus/sound-catalog.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
 | `weekStart` default | `'auto'` (Monday en / Saturday fa) | `settings.ts`, `calendar-logic.ts` |
 | `weekendDays` default | `[0,6]` en / `[4,5]` fa | `settings.ts` |

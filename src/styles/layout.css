@@ -116,7 +116,6 @@ html[lang="fa"] .masthead-name {
   --focus-ring: var(--paper-ink);
 }
 
-.top-area:hover .top-ctrl,
 .top-ctrl:hover,
 .top-ctrl:focus-visible {
   background: var(--paper-raised);

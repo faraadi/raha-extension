@@ -1,5 +1,6 @@
 import { notifyWallpaperChanged } from '@/features/appearance/upload'
 import { COMPANION_KEY, normalizeCompanion } from '@/features/companion/companion-store'
+import { FOCUS_KEY, normalizeFocusState } from '@/features/focus/focus-store'
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
 import { LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
 import { CURRENCIES_CACHE_KEY, MARKETS_CACHE_KEY } from '@/features/markets/frankfurter'
@@ -45,6 +46,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
   const feeds = normalizeFeeds(all[FEEDS_KEY])
   const companion = normalizeCompanion(all[COMPANION_KEY], todayKey)
   const notes = normalizeNotes(all[NOTES_KEY])
+  const focus = normalizeFocusState(all[FOCUS_KEY])
 
   let wallpaper: BackupWallpaper | null = null
   const stored = await getStoredWallpaper()
@@ -70,7 +72,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
     app: BACKUP_APP,
     schema: BACKUP_SCHEMA,
     exportedAt: now.toISOString(),
-    data: { settings, layout, links, feeds, companion, notes, wallpaper },
+    data: { settings, layout, links, feeds, companion, notes, focus, wallpaper },
   }
 }
 
@@ -115,6 +117,7 @@ export async function applyBackupImport(
   await writeStored(FEEDS_KEY, data.feeds)
   await writeStored(COMPANION_KEY, data.companion)
   await writeStored(NOTES_KEY, data.notes)
+  await writeStored(FOCUS_KEY, data.focus)
   if (data.wallpaper && wallpaperBlob) {
     await putStoredWallpaper({
       blob: wallpaperBlob,

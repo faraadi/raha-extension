@@ -15,11 +15,12 @@ Raha replaces Chrome's default new tab with a quiet poster-almanac dashboard: co
 ## Highlights
 
 - **Make it yours.** Drag widgets anywhere on a 12-column grid, resize them, hide what you don't need, and keep the layout that works for you.
-- **Calm by default.** No popups, onboarding tours, notifications or clutter. The page opens instantly.
+- **Calm by default.** No unsolicited popups, onboarding tours, notifications or clutter. Desktop notifications are off until you turn them on in Focus settings, and the page opens instantly.
 - **Light, dark and automatic themes** with eight palettes, five offline wallpaper scenes, a custom wallpaper slot, four font choices and three global text sizes.
 - **English and Persian** with instant switching, full RTL layout and Gregorian + Jalali calendars side by side.
+- **Focus Mode & ambient sound studio.** A full-screen Pomodoro and focus space with 25/5/15-minute defaults, a long break every four sessions, timestamp-accurate countdown, auto-start options, task linking, daily goals and weekly stats. Mix 26 locally synthesized ambient sounds across nature, cozy, focus and study categories, save your own mixes, and keep listening while moving around the app. No audio downloads, accounts or network requests.
 - **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable week start and weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, notes & tasks (a persistent note tab and a to-do list tab), and a cat, dog or cockatiel companion with daily mood check-ins.
-- **Private by default.** Settings, links, feeds, moods, notes, tasks and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
+- **Private by default.** Settings, links, feeds, moods, notes, tasks, focus sessions, sound mixes and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
 
 | Dusk Glass, dark | Porcelain Ink, light |
 | --- | --- |
@@ -90,7 +91,7 @@ The user-facing overview lives here. Technical details are in [`docs/`](docs/REA
 
 - Bundled fonts (SIL Open Font License): **Instrument Serif**, **Manrope**, **Vazirmatn**, **Lalezar** via Fontsource.
 - Icons: [Lucide](https://lucide.dev). Jalali conversion: [jalaali-js](https://github.com/jalaali/jalaali-js).
-- Weather data: [Open-Meteo](https://open-meteo.com). Iran market data: `nerkh.jahankhahan.shop`. Global currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`.
+- Weather data: [Open-Meteo](https://open-meteo.com). Iran market data: `nerkh.jahankhahan.shop`. Global currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`. Focus ambient sounds and the completion chime are original procedural Web Audio synthesis bundled as code; no recorded or third-party audio is downloaded or hosted.
 
 ## License
 

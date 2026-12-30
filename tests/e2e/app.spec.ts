@@ -96,6 +96,22 @@ test('fresh load renders all widgets with zero external requests and no errors',
   expect(errors).toEqual([])
 })
 
+test('hovering one top control does not highlight the others', async ({ page }) => {
+  await page.goto('/newtab.html')
+  const controls = page.locator('.top-ctrl')
+  const idle = await controls.evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).backgroundColor),
+  )
+  await controls.nth(2).hover()
+  await page.waitForTimeout(220)
+  const hovered = await controls.evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).backgroundColor),
+  )
+  expect(hovered[0]).toBe(idle[0])
+  expect(hovered[1]).toBe(idle[1])
+  expect(hovered[2]).not.toBe(idle[2])
+})
+
 test('language, theme, palette and wallpaper switch instantly and persist', async ({ page }) => {
   await page.goto('/newtab.html')
   await openSettings(page)
@@ -161,6 +177,60 @@ test('custom wallpaper uploads, applies, persists and can be removed', async ({ 
   await expect(page.locator('.wallpaper-layer .wp-ambient')).toBeVisible()
 })
 
+test('custom accent color applies, persists and reverts to a palette', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(1).click()
+  await page.locator('#custom-color-hex').fill('#d95d39')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page.locator('.custom-color-card')).toHaveAttribute('data-on', 'true')
+  await expect(page.locator('#custom-color-hex')).toHaveValue('#d95d39')
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    ),
+  ).toBe('#d95d39')
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.appearance.customColor).toBe('#d95d39')
+
+  await page.locator('#custom-color-hex').fill('nope')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page.locator('.custom-color-card .field-error')).toBeVisible()
+  await page.locator('#custom-color-hex').fill('#3AB')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page.locator('#custom-color-hex')).toHaveValue('#33aabb')
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    ),
+  ).toBe('#33aabb')
+
+  await closeSettings(page)
+  await page.reload()
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    ),
+  ).toBe('#33aabb')
+
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(1).click()
+  await expect(page.locator('.custom-color-card')).toHaveAttribute('data-on', 'true')
+  await page.locator('.palette-card', { hasText: 'Golestan' }).click()
+  await expect(page.locator('.custom-color-card')).toHaveAttribute('data-on', 'false')
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    ),
+  ).toBe('#e4b45e')
+  const cleared = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(cleared.appearance.customColor).toBeNull()
+})
+
 test('search resolves queries, raw URLs and bangs', async ({ page }) => {
   const stub = { status: 200, contentType: 'text/html', body: '<html><body>stub</body></html>' }
   await page.route('https://duckduckgo.com/**', (route) => route.fulfill(stub))
@@ -210,7 +280,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
     page.evaluate(() => JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'))
   expect(await readLayout()).toBeNull()
 
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
   await expect(page.locator('.edit-helper')).toBeVisible()
   await expect(page.locator('.widget-shell.is-editing')).toHaveCount(9)
 
@@ -323,7 +393,7 @@ test('layout drag and resize mirror in RTL', async ({ page }) => {
   await page.selectOption('#settings-language', 'fa')
   await closeSettings(page)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
 
   const gridBox = await page.locator('.bento-grid').boundingBox()
   if (!gridBox) throw new Error('grid missing')
@@ -361,7 +431,7 @@ test('layout drag and resize mirror in RTL', async ({ page }) => {
 
 test('movement that would pass the 24-row cap is rejected', async ({ page }) => {
   await page.goto('/newtab.html')
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
   const reading = page.locator('[data-widget="reading"]')
   await reading.focus()
   // Reading pushes companion and notes down column 8-11 until notes reaches row 24.

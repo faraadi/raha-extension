@@ -11,6 +11,8 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 @import "./layout.css";
 @import "./widgets.css";
 @import "./dialogs.css";
+@import "./focus.css";
+@import "./calm.css";
 ```
 
 | File | What belongs here |
@@ -22,6 +24,8 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 | `layout.css` | Page shell and grid: `.page`, `.page-inner`, top area grid with `.masthead`, `.page-controls`/`.top-ctrl`, paper search ticket (`.search-*`, `.engine-*`, `.bang-*`, `.custom-engine`), `.edit-helper`, `.bento-wrap` / `.bento-grid` variables, `.widget-shell`, `.grid-guide`, edit overlay controls (`.edit-*`, `.resize-handle`), `.glass-card` legacy class for the base paper folio surface, `.widget-card`, empty state, crash screen, `pop-in` keyframes, responsive rules for ≤1120 px, ≤899 px and ≤420 px. |
 | `widgets.css` | Shared widget internals (`.widget-head/title/actions`, `.widget-empty*`, `.widget-loading`, `.empty-icon`, `.pill-badge`, `.data-flag`), the colour-plate overrides (ink including `.notes-card`, accent, paper, wash scoped to `> :not(dialog)`), and per-widget sections in this order: Clock, Weather, Calendar, Quick links, Network, Reading, Markets, Companion, Notes & tasks (including their `@container` queries, mobile touch rules and companion heart animation). |
 | `dialogs.css` | Dialog-body content patterns (timezone list, weather search/city list/selected chip, link edit rows, market quote rows, feed rows), then the Settings layout/sidebar/tabs/brand/content/sections, appearance palette & scene cards, widget toggle list, privacy table, import errors, and the ≤720 px / ≤640 px responsive rules. |
+| `calm.css` | Current calm editorial layer (loaded last): `--calm-*` usage, flat dot-grid canvas/scenes, neutral flat cards, Orbit/serif masthead, editorial typography, custom accent friendly tokens, main-page widget tweaks and the matching Focus Mode/timer/sounds/stats/settings dialog overrides. |
+| `focus.css` | Focus Mode overlay: `.top-ctrl-focus` timer state, poster backdrop/scene, paper header/tablist tickets, Focus/Sounds/Stats plates and token scoping (ink timer/mixer/today, paper library/dock/mixes, accent sessions), circular dial, controls, task picker, now-playing chips, active mix rows, chips, sound cards and art token palettes, mix cards/save form, stats cards/weekly chart, notes focus badge, Focus settings dialog spacing, ≤1040/980/900/720/420/330 px rules and mobile 44 px targets. |
 
 ## Non-negotiable styling rules
 
@@ -34,7 +38,7 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 7. **Typography scales through `--font-scale`.** Every `font-size` uses `calc(<base> * var(--font-scale))` (including `clamp(...)`) so Settings › Appearance › Text size scales all text. Font presets are declared on `html[data-font="…"]` in `base.css` and set `--font-ui`, `--font-display`, `--font-display-weight`, `--font-clock-leading` and `--font-temp-leading`; use `font-weight: var(--font-display-weight, 400)` on display-font selectors so sans presets stay bold. Add any new font-size with the same `calc()` pattern.
 8. **Do not edit token values to fix a single component.** Fix the component or add a scoped variable/class. Palette-specific overrides belong in `theme.css` blocks.
 9. **Respect the visible focus ring** (`:focus-visible` 2 px accent outline, 2 px offset). Do not set `outline: none` without a replacement; inputs use a custom border + 3 px ring on `:focus`.
-10. **Touch targets:** at ≤899 px all interactive controls are at least 44×44 px (mobile override blocks at the end of `base.css`, `layout.css`, `widgets.css`, `dialogs.css`). Check stacked layouts for horizontal overflow.
+10. **Touch targets:** at ≤899 px all interactive controls are at least 44×44 px (mobile override blocks at the end of `base.css`, `layout.css`, `widgets.css`, `dialogs.css`, `focus.css`). Check stacked layouts for horizontal overflow.
 
 ## Layout facts to keep in mind
 
@@ -54,6 +58,8 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 - Wash: `.companion-card` (`color-mix(in srgb, var(--accent) 14%, var(--paper))` + paper-ink tokens, muted/faint both paper-ink-muted).
 
 Never declare these variables on the card element itself: dialogs are rendered inside the card and would inherit them instead of theme tokens. Only dialogs, menus and a dragged card use `--shadow-pop`.
+
+`focus.css` repeats the same plate-token pattern on Focus plates (`.focus-timer-plate`, `.focus-mixer-plate`, `.focus-stat-today` use ink tokens; `.focus-plate` defaults to paper tokens; `.focus-stat-sessions` uses on-accent tokens). Focus settings is rendered outside the plates in `FocusMode`, so scoping on plates is safe there. Focus overlay backdrop uses `--wp-*` tokens and shared `.wp-grain` only.
 
 ## Adding styles for a change
 

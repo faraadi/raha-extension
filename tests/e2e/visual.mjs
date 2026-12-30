@@ -348,7 +348,7 @@ async function shot(page, name) {
   const demo = demoSeed('en')
   demo.settings.appearance.theme = 'dark'
   const { context, page } = await open(demo, { colorScheme: 'dark' })
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
   await shot(page, '08-edit-mode-dark')
   await context.close()
 }
@@ -358,7 +358,7 @@ async function shot(page, name) {
   const demo = demoSeed('en')
   demo.settings.appearance.theme = 'dark'
   const { context, page } = await open(demo, { colorScheme: 'dark' })
-  await page.locator('.top-ctrl').nth(1).click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').nth(1).click()
   await page.waitForTimeout(250)
   await shot(page, '09-settings-general')
   await page.locator('.settings-tab').nth(1).click()

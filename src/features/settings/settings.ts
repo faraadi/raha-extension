@@ -1,3 +1,4 @@
+import { normalizeHexColor } from '@/features/appearance/custom-color'
 import {
   FONT_FAMILY_IDS,
   FONT_SIZE_IDS,
@@ -78,6 +79,7 @@ export interface Settings {
   appearance: {
     theme: ThemeMode
     palette: PaletteId
+    customColor: string | null
     wallpaperId: WallpaperId
     dim: Dim
     pattern: boolean
@@ -165,6 +167,7 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     appearance: {
       theme: 'auto',
       palette: 'lapis',
+      customColor: null,
       wallpaperId: 'ambient',
       dim: 'medium',
       pattern: true,
@@ -359,6 +362,7 @@ export function normalizeSettings(raw: unknown): Settings {
     appearance: {
       theme: pickEnum(appearance.theme, THEME_MODES, base.appearance.theme),
       palette: pickEnum(appearance.palette, PALETTE_IDS, base.appearance.palette),
+      customColor: normalizeHexColor(appearance.customColor),
       wallpaperId: pickEnum(appearance.wallpaperId, WALLPAPER_IDS, base.appearance.wallpaperId),
       dim: pickEnum(appearance.dim, DIM_IDS, base.appearance.dim),
       pattern: pickBool(appearance.pattern, base.appearance.pattern),

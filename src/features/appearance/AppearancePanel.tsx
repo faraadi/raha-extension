@@ -1,5 +1,5 @@
 import { ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-react'
-import { type ChangeEvent, useRef, useState } from 'react'
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { SwitchRow } from '@/components/ui/Switch'
@@ -7,6 +7,7 @@ import { useSettings } from '@/features/settings/SettingsProvider'
 import type { Settings } from '@/features/settings/settings'
 import { type MessageKey, useI18n } from '@/lib/i18n'
 import { deleteStoredWallpaper } from '@/lib/idb'
+import { customColorPreview, normalizeHexColor } from './custom-color'
 import { FONT_FAMILIES, FONT_SIZE_IDS, type FontFamilyId, type FontSizeId } from './fonts'
 import {
   DIM_IDS,
@@ -41,13 +42,42 @@ export function AppearancePanel() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<MessageKey | null>(null)
+  const [hexDraft, setHexDraft] = useState(settings.appearance.customColor ?? '')
+  const [hexError, setHexError] = useState(false)
   const appearance = settings.appearance
+  const customColor = appearance.customColor
+  const customActive = customColor !== null
+  const paletteAccent = PALETTES.find((palette) => palette.id === appearance.palette)?.preview[
+    resolvedTheme
+  ][1]
+  const customPreview =
+    customActive && customColor ? customColorPreview(customColor, resolvedTheme) : null
+
+  useEffect(() => {
+    setHexDraft(customColor ?? '')
+    setHexError(false)
+  }, [customColor])
 
   const patchAppearance = (patch: Partial<Settings['appearance']>) => {
     update((previous) => ({
       ...previous,
       appearance: { ...previous.appearance, ...patch },
     }))
+  }
+
+  const applyCustomColor = (raw: string) => {
+    const normalized = normalizeHexColor(raw)
+    if (!normalized) {
+      setHexError(true)
+      return
+    }
+    setHexError(false)
+    patchAppearance({ customColor: normalized })
+  }
+
+  const submitHexColor = (event: FormEvent) => {
+    event.preventDefault()
+    applyCustomColor(hexDraft)
   }
 
   const selectWallpaper = (id: WallpaperId) => {
@@ -124,7 +154,7 @@ export function AppearancePanel() {
         <h3 className="settings-section-title">{t('settings.appearance.palette')}</h3>
         <div className="palette-grid">
           {PALETTES.map((palette) => {
-            const active = appearance.palette === palette.id
+            const active = !customActive && appearance.palette === palette.id
             const colors = palette.preview[resolvedTheme]
             return (
               <button
@@ -133,7 +163,7 @@ export function AppearancePanel() {
                 className="palette-card"
                 data-on={active}
                 aria-pressed={active}
-                onClick={() => patchAppearance({ palette: palette.id })}
+                onClick={() => patchAppearance({ palette: palette.id, customColor: null })}
               >
                 <span className="palette-swatches" aria-hidden="true">
                   <i style={{ background: colors[0] }} />
@@ -145,6 +175,65 @@ export function AppearancePanel() {
               </button>
             )
           })}
+        </div>
+        <div className="custom-color-card" data-on={customActive}>
+          <span className="custom-color-preview" aria-hidden="true">
+            <i style={{ background: customPreview?.[0] ?? 'var(--surface-solid)' }} />
+            <i style={{ background: customPreview?.[1] ?? paletteAccent ?? 'var(--accent)' }} />
+            <i style={{ background: customPreview?.[2] ?? 'var(--text)' }} />
+          </span>
+          <div className="custom-color-main">
+            <span className="custom-color-title">{t('palette.custom')}</span>
+            <span className="custom-color-desc">{t('settings.appearance.customColorHint')}</span>
+            <form className="custom-color-form" onSubmit={submitHexColor}>
+              <input
+                id="custom-color-input"
+                type="color"
+                className="custom-color-picker"
+                value={normalizeHexColor(customColor) ?? paletteAccent ?? '#e2a63e'}
+                onChange={(event) => {
+                  setHexDraft(event.target.value)
+                  applyCustomColor(event.target.value)
+                }}
+                aria-label={t('settings.appearance.customColor')}
+              />
+              <label className="sr-only" htmlFor="custom-color-hex">
+                {t('settings.appearance.customColorHex')}
+              </label>
+              <input
+                id="custom-color-hex"
+                className="input custom-color-hex ltr"
+                value={hexDraft}
+                onChange={(event) => {
+                  setHexDraft(event.target.value)
+                  setHexError(false)
+                }}
+                placeholder="#E2A63E"
+                maxLength={7}
+                spellCheck={false}
+                autoComplete="off"
+                aria-invalid={hexError || undefined}
+              />
+              <Button type="submit" variant="ghost" size="sm">
+                {t('settings.appearance.customColorApply')}
+              </Button>
+              {customActive ? (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="sm"
+                  onClick={() => patchAppearance({ customColor: null })}
+                >
+                  {t('settings.appearance.customColorReset')}
+                </Button>
+              ) : null}
+            </form>
+            {hexError ? (
+              <p className="field-error" role="status">
+                {t('settings.appearance.customColorInvalid')}
+              </p>
+            ) : null}
+          </div>
         </div>
       </section>
 
